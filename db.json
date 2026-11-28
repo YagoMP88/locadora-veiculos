@@ -1,0 +1,123 @@
+{
+  "marcas": [
+    {
+      "id": "1",
+      "nome": "Volkswagen"
+    },
+    {
+      "id": "2",
+      "nome": "Chevrolet"
+    },
+    {
+      "id": "3",
+      "nome": "Toyota"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "1",
+      "nome": "Econômico",
+      "valorLocacao": 120.00
+    },
+    {
+      "id": "2",
+      "nome": "Intermediário",
+      "valorLocacao": 180.00
+    },
+    {
+      "id": "3",
+      "nome": "SUV",
+      "valorLocacao": 250.00
+    }
+  ],
+  "modelos": [
+    {
+      "id": "1",
+      "nome": "Polo",
+      "ano": 2025,
+      "marcaId": "1",
+      "categoriaId": "1"
+    },
+    {
+      "id": "2",
+      "nome": "Onix Plus",
+      "ano": 2025,
+      "marcaId": "2",
+      "categoriaId": "2"
+    },
+    {
+      "id": "3",
+      "nome": "Corolla Cross",
+      "ano": 2025,
+      "marcaId": "3",
+      "categoriaId": "3"
+    }
+  ],
+  "veiculos": [
+    {
+      "id": "1",
+      "chassi": "9BWZZZ377VT004251",
+      "placa": "ABC1D23",
+      "anoFabricacao": 2024,
+      "cor": "Prata",
+      "kmRodado": 15000,
+      "modeloId": "1"
+    },
+    {
+      "id": "2",
+      "chassi": "9BGZZZ377VT004252",
+      "placa": "DEF4G56",
+      "anoFabricacao": 2024,
+      "cor": "Branco",
+      "kmRodado": 22000,
+      "modeloId": "2"
+    },
+    {
+      "id": "3",
+      "chassi": "9BRZZZ377VT004253",
+      "placa": "HIJ7K89",
+      "anoFabricacao": 2025,
+      "cor": "Preto",
+      "kmRodado": 8000,
+      "modeloId": "3"
+    }
+  ],
+  "manutencoes": [],
+  "clientes": [
+    {
+      "id": "1",
+      "nome": "João Silva",
+      "cpf": "00000000191",
+      "cnh": "00000000001",
+      "validadeCnh": "2030-06-15",
+      "telefone": "62900000001",
+      "email": "joao@example.com",
+      "endereco": "Rua A, 100, Goiânia - GO"
+    },
+    {
+      "id": "2",
+      "nome": "Maria Souza",
+      "cpf": "00000000272",
+      "cnh": "00000000002",
+      "validadeCnh": "2031-08-20",
+      "telefone": "62900000002",
+      "email": "maria@example.com",
+      "endereco": "Rua B, 200, Goiânia - GO"
+    },
+    {
+      "id": "3",
+      "nome": "Pedro Santos",
+      "cpf": "00000000353",
+      "cnh": "00000000003",
+      "validadeCnh": "2024-03-10",
+      "telefone": "62900000003",
+      "email": "pedro@example.com",
+      "endereco": "Rua C, 300, Goiânia - GO"
+    }
+  ],
+  "locacoes": [],
+  "contratos": [],
+  "vistorias": [],
+  "pagamentos": [],
+  "notasFiscais": []
+}
