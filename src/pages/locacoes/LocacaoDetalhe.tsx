@@ -488,6 +488,29 @@ export function LocacaoDetalhe() {
                         </div>
                     </div>
 
+                    {totalPago > locacao.valorTotal && (
+                        <Alert
+                            type="warning"
+                            message={`Valor pago a mais: ${
+                                formatarMoeda(
+                                    totalPago - locacao.valorTotal
+                                )
+                            }.`}
+                        />
+                    )}
+
+                    {locacao.status !== "CANCELADA" && (
+                        <div className="d-flex justify-content-end mb-3">
+                            <Button
+                                label="Novo pagamento"
+                                variant="success"
+                                onClick={() =>
+                                    navigate(`/locacoes/${id}/pagamentos/novo`)
+                                }
+                            />
+                        </div>
+                    )}
+
                     <Table<Pagamento>
                         columns={[
                             {
@@ -530,6 +553,17 @@ export function LocacaoDetalhe() {
                             }
                         ]}
                         data={pagamentos}
+                        onEdit={
+                            locacao.status !== "CANCELADA"
+                                ? pagamento => {
+                                    if (pagamento.id) {
+                                        navigate(
+                                            `/locacoes/${id}/pagamentos/${pagamento.id}/editar`
+                                        );
+                                    }
+                                }
+                                : undefined
+                        }
                     />
                 </Card>
             </div>
@@ -563,10 +597,33 @@ export function LocacaoDetalhe() {
                                     {formatarMoeda(notaFiscal.valor)}
                                 </p>
                             </div>
+
+                            <div className="col-12">
+                                <span className="badge bg-success">
+                                    Nota fiscal emitida
+                                </span>
+                            </div>
+                        </div>
+                    ) : locacao.status === "FINALIZADA" ? (
+                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <p className="text-muted mb-0">
+                                Nenhuma nota fiscal emitida.
+                            </p>
+
+                            <Button
+                                label="Emitir nota fiscal"
+                                variant="success"
+                                onClick={() =>
+                                    navigate(`/locacoes/${id}/nota-fiscal`)
+                                }
+                            />
                         </div>
                     ) : (
                         <p className="text-muted mb-0">
-                            Nenhuma nota fiscal emitida.
+                            {locacao.status === "CANCELADA"
+                                ? "Locações canceladas não podem emitir nota fiscal."
+                                : "A nota fiscal poderá ser emitida após a finalização da locação."
+                            }
                         </p>
                     )}
                 </Card>

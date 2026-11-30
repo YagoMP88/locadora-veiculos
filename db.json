@@ -146,6 +146,16 @@
       "id": "6lHTP6dOQ4Q",
       "dataDevolucaoReal": "2026-12-08",
       "kmDevolucao": 15350
+    },
+    {
+      "dataRetirada": "2026-12-02",
+      "dataDevolucaoPrevista": "2026-12-07",
+      "kmRetirada": 22000,
+      "valorTotal": 900,
+      "status": "ABERTA",
+      "clienteId": "2",
+      "veiculoId": "2",
+      "id": "jTIRw4-oFf8"
     }
   ],
   "contratos": [
@@ -155,6 +165,13 @@
       "termos": "O cliente compromete-se a devolver o veículo nas condições acordadas, respeitando o prazo e os valores estabelecidos na locação.",
       "locacaoId": "6lHTP6dOQ4Q",
       "id": "aFQsisBdyHk"
+    },
+    {
+      "numero": "CTR-jTIRw4-oFf8",
+      "dataEmissao": "2026-11-30",
+      "termos": "O cliente compromete-se a devolver o veículo nas condições acordadas, respeitando o prazo e os valores estabelecidos na locação.",
+      "locacaoId": "jTIRw4-oFf8",
+      "id": "tauDsWlS0mo"
     }
   ],
   "vistorias": [
@@ -175,9 +192,44 @@
       "observacoes": "Veículo devolvido em boas condições",
       "locacaoId": "6lHTP6dOQ4Q",
       "id": "84FNjEwaCvU"
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-12-02",
+      "km": 22000,
+      "nivelCombustivel": "Cheio",
+      "observacoes": "Veículo em boas condições",
+      "locacaoId": "jTIRw4-oFf8",
+      "id": "8F96G3iMpmg"
     }
   ],
-  "pagamentos": [],
-  "notasFiscais": [],
+  "pagamentos": [
+    {
+      "data": "2026-12-01",
+      "valor": 300,
+      "forma": "PIX",
+      "status": "PAGO",
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "DmuNm63_20c"
+    },
+    {
+      "data": "2026-12-08",
+      "valor": 540,
+      "forma": "CREDITO",
+      "status": "PAGO",
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "UgN6f2ZjE0o"
+    }
+  ],
+  "notasFiscais": [
+    {
+      "numero": "NF-6lHTP6dOQ4Q",
+      "serie": "1",
+      "dataEmissao": "2026-11-30",
+      "valor": 840,
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "UDRAGGdIft8"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
