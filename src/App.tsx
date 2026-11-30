@@ -11,6 +11,8 @@ import { VeiculoList } from "./pages/veiculos/VeiculoList";
 import { VeiculoForm } from "./pages/veiculos/VeiculoForm";
 import { ManutencaoList } from "./pages/manutencoes/ManutencaoList";
 import { ManutencaoForm } from "./pages/manutencoes/ManutencaoForm";
+import { ClienteList } from "./pages/clientes/ClienteList";
+import { ClienteForm } from "./pages/clientes/ClienteForm";
 
 export function App() {
     return (
@@ -45,7 +47,11 @@ export function App() {
 
                     <Route path="/veiculos/:id/editar" element={<VeiculoForm key="editar" />} />
 
-                    <Route path="/clientes" element={<h1>Clientes</h1>} />
+                    <Route path="/clientes" element={<ClienteList />} />
+
+                    <Route path="/clientes/novo" element={<ClienteForm key="novo" />} />
+
+                    <Route path="/clientes/:id/editar" element={<ClienteForm key="editar" />} />
 
                     <Route path="/manutencoes" element={<ManutencaoList />} />
 
