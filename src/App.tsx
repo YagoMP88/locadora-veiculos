@@ -3,6 +3,8 @@ import { Navbar } from "./components/Navbar";
 import { Home } from "./pages/Home";
 import { MarcaList } from "./pages/marcas/MarcaList";
 import { MarcaForm } from "./pages/marcas/MarcaForm";
+import { CategoriaList } from "./pages/categorias/CategoriaList";
+import { CategoriaForm } from "./pages/categorias/CategoriaForm";
 
 export function App() {
     return (
@@ -19,7 +21,11 @@ export function App() {
 
                     <Route path="/marcas/:id/editar" element={<MarcaForm key="editar" />} />
 
-                    <Route path="/categorias" element={<h1>Categorias</h1>} />
+                    <Route path="/categorias" element={<CategoriaList />} />
+
+                    <Route path="/categorias/novo" element={<CategoriaForm key="novo" />} />
+
+                    <Route path="/categorias/:id/editar" element={<CategoriaForm key="editar" />} />
 
                     <Route path="/modelos" element={<h1>Modelos</h1>} />
 
