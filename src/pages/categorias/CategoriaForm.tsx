@@ -73,7 +73,8 @@ export function CategoriaForm() {
         if (
             !/^\d+([,.]\d{1,2})?$/.test(valorTexto) ||
             !Number.isFinite(valor) ||
-            valor <= 0
+            valor <= 0 ||
+            valor > 1000000
         ) {
             setErroValor("Informe um valor válido maior que zero.");
             valido = false;

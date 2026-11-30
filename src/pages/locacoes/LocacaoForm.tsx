@@ -350,6 +350,18 @@ export function LocacaoForm() {
                 categoria.valorLocacao
             );
 
+            if (
+                !Number.isFinite(totalAtualizado) ||
+                totalAtualizado <= 0 ||
+                totalAtualizado > 1000000
+            ) {
+                setErro(
+                    "O valor total da locação deve ser maior que zero e de até R$ 1.000.000,00."
+                );
+
+                return;
+            }
+
             if (totalAtualizado !== valorTotal) {
                 setErro(
                     "O valor da diária foi alterado. Confira o novo valor antes de registrar."

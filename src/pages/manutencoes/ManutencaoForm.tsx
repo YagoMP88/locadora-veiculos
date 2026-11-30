@@ -202,7 +202,8 @@ export function ManutencaoForm() {
         if (
             !/^\d+([,.]\d{1,2})?$/.test(valorTexto) ||
             !Number.isFinite(valor) ||
-            valor < 0
+            valor < 0  ||
+            valor > 1000000
         ) {
             novosErros.valor =
                 "Informe um valor válido e não negativo.";

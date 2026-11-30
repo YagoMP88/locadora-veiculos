@@ -49,5 +49,9 @@ export function calcularValorLocacao(
     quantidadeDiarias: number,
     valorDiaria: number
 ): number {
-    return Math.round(quantidadeDiarias * valorDiaria * 100) / 100;
+    const total = Math.round(
+        quantidadeDiarias * valorDiaria * 100
+    ) / 100;
+
+    return Number.isFinite(total) ? total : 0;
 }

@@ -118,6 +118,47 @@ export function ModeloForm() {
         try {
             setSalvando(true);
 
+            const [marcasAtuais, categoriasAtuais] =
+                await Promise.all([
+                    marcaService.listar(),
+                    categoriaService.listar()
+                ]);
+
+            setMarcas(marcasAtuais);
+            setCategorias(categoriasAtuais);
+
+            const marcaExiste = marcasAtuais.some(
+                marca => marca.id === modelo.marcaId
+            );
+
+            const categoriaExiste = categoriasAtuais.some(
+                categoria => categoria.id === modelo.categoriaId
+            );
+
+            if (!marcaExiste) {
+                setErroMarca(
+                    "A marca selecionada não existe mais. Selecione outra marca."
+                );
+            }
+
+            if (!categoriaExiste) {
+                setErroCategoria(
+                    "A categoria selecionada não existe mais. Selecione outra categoria."
+                );
+            }
+
+            if (!marcaExiste || !categoriaExiste) {
+                setModelo(anterior => ({
+                    ...anterior,
+                    marcaId: marcaExiste ? anterior.marcaId : "",
+                    categoriaId: categoriaExiste
+                        ? anterior.categoriaId
+                        : ""
+                }));
+
+                return;
+            }
+
             const dados: Modelo = {
                 ...modelo,
                 nome: modelo.nome.trim(),

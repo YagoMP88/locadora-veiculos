@@ -30,16 +30,6 @@ async function carregarDados(
     };
 }
 
-function obterDataAtual(): string {
-    const hoje = new Date();
-
-    return [
-        hoje.getFullYear(),
-        String(hoje.getMonth() + 1).padStart(2, "0"),
-        String(hoje.getDate()).padStart(2, "0")
-    ].join("-");
-}
-
 function formatarMoeda(valor: number): string {
     return valor.toLocaleString("pt-BR", {
         style: "currency",
@@ -129,6 +119,17 @@ export function NotaFiscalForm() {
                 return;
             }
 
+            const dataEmissao =
+                dadosAtuais.locacao.dataDevolucaoReal;
+
+            if (!dataEmissao) {
+                setErro(
+                    "A locação não possui uma data de devolução registrada."
+                );
+
+                return;
+            }
+
             if (
                 !Number.isFinite(dadosAtuais.locacao.valorTotal) ||
                 dadosAtuais.locacao.valorTotal <= 0
@@ -140,10 +141,11 @@ export function NotaFiscalForm() {
 
             if (
                 dadosAtuais.locacao.valorTotal !==
-                dados.locacao.valorTotal
+                    dados.locacao.valorTotal ||
+                dataEmissao !== dados.locacao.dataDevolucaoReal
             ) {
                 setErro(
-                    "O valor da locação foi alterado. Confira os dados antes de emitir."
+                    "Os dados da locação foram alterados. Confira as informações antes de emitir."
                 );
 
                 return;
@@ -152,7 +154,7 @@ export function NotaFiscalForm() {
             const notaFiscal: NotaFiscal = {
                 numero: `NF-${id}`,
                 serie: "1",
-                dataEmissao: obterDataAtual(),
+                dataEmissao: dataEmissao,
                 valor: dadosAtuais.locacao.valorTotal,
                 locacaoId: id
             };
@@ -197,7 +199,11 @@ export function NotaFiscalForm() {
 
     const { locacao, notaFiscal } = dados;
 
-    if (locacao.status !== "FINALIZADA" || notaFiscal) {
+    if (
+        locacao.status !== "FINALIZADA" ||
+        notaFiscal ||
+        !locacao.dataDevolucaoReal
+    ) {
         return (
             <div>
                 <Alert
@@ -205,7 +211,9 @@ export function NotaFiscalForm() {
                     message={
                         notaFiscal
                             ? "Esta locação já possui uma nota fiscal."
-                            : "Somente locações finalizadas podem emitir nota fiscal."
+                            : locacao.status !== "FINALIZADA"
+                                ? "Somente locações finalizadas podem emitir nota fiscal."
+                                : "A locação não possui uma data de devolução registrada."
                     }
                 />
 
@@ -244,7 +252,7 @@ export function NotaFiscalForm() {
                     <div className="col-md-6">
                         <p>
                             <strong>Data de emissão:</strong>{" "}
-                            {obterDataAtual()
+                            {locacao.dataDevolucaoReal
                                 .split("-")
                                 .reverse()
                                 .join("/")}

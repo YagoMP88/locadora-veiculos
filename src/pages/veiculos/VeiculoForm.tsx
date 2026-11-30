@@ -31,6 +31,9 @@ export function VeiculoForm() {
         kmRodado: ""
     });
 
+    const [kmOriginal, setKmOriginal] =
+        useState<number | null>(null);
+
     const [modelos, setModelos] = useState<Modelo[]>([]);
     const [marcas, setMarcas] = useState<Marca[]>([]);
 
@@ -44,7 +47,8 @@ export function VeiculoForm() {
     const [erro, setErro] = useState<string>("");
     const [salvando, setSalvando] = useState<boolean>(false);
     const [carregando, setCarregando] = useState<boolean>(true);
-    const [erroCarregamento, setErroCarregamento] = useState<string>("");
+    const [erroCarregamento, setErroCarregamento] =
+        useState<string>("");
 
     useEffect(() => {
         Promise.all([
@@ -62,6 +66,8 @@ export function VeiculoForm() {
                         anoFabricacao: String(dados.anoFabricacao),
                         kmRodado: String(dados.kmRodado)
                     });
+
+                    setKmOriginal(dados.kmRodado);
                 }
             })
             .catch(() => {
@@ -105,7 +111,9 @@ export function VeiculoForm() {
         }
 
         if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(chassi)) {
-            setErroChassi("Informe um chassi válido de 17 caracteres.");
+            setErroChassi(
+                "Informe um chassi válido de 17 caracteres."
+            );
             valido = false;
         }
 
@@ -114,7 +122,9 @@ export function VeiculoForm() {
             ano < 1900 ||
             ano > anoMaximo
         ) {
-            setErroAno(`Informe um ano entre 1900 e ${anoMaximo}.`);
+            setErroAno(
+                `Informe um ano entre 1900 e ${anoMaximo}.`
+            );
             valido = false;
         }
 
@@ -128,7 +138,9 @@ export function VeiculoForm() {
             !Number.isSafeInteger(km) ||
             km < 0
         ) {
-            setErroKm("Informe uma quilometragem inteira e não negativa.");
+            setErroKm(
+                "Informe uma quilometragem inteira e não negativa."
+            );
             valido = false;
         }
 
@@ -146,7 +158,61 @@ export function VeiculoForm() {
         try {
             setSalvando(true);
 
-            const veiculos = await veiculoService.listar();
+            const [veiculos, modelosAtuais, marcasAtuais] =
+                await Promise.all([
+                    veiculoService.listar(),
+                    modeloService.listar(),
+                    marcaService.listar()
+                ]);
+
+            setModelos(modelosAtuais);
+            setMarcas(marcasAtuais);
+
+            if (id) {
+                const veiculoAtual = veiculos.find(
+                    item => item.id === id
+                );
+
+                if (!veiculoAtual) {
+                    setErro(
+                        "Este veículo não existe mais."
+                    );
+
+                    return;
+                }
+
+                if (veiculoAtual.kmRodado !== kmOriginal) {
+                    setKmOriginal(veiculoAtual.kmRodado);
+
+                    setVeiculo(anterior => ({
+                        ...anterior,
+                        kmRodado: String(veiculoAtual.kmRodado)
+                    }));
+
+                    setErroKm(
+                        "A quilometragem foi atualizada desde a abertura do formulário. Confira o novo valor antes de salvar."
+                    );
+
+                    return;
+                }
+            }
+
+            const modeloExiste = modelosAtuais.some(
+                modelo => modelo.id === veiculo.modeloId
+            );
+
+            if (!modeloExiste) {
+                setErroModelo(
+                    "O modelo selecionado não existe mais. Selecione outro modelo."
+                );
+
+                setVeiculo(anterior => ({
+                    ...anterior,
+                    modeloId: ""
+                }));
+
+                return;
+            }
 
             const placaDuplicada = veiculos.some(
                 item =>
@@ -161,11 +227,15 @@ export function VeiculoForm() {
             );
 
             if (placaDuplicada) {
-                setErroPlaca("Já existe um veículo com essa placa.");
+                setErroPlaca(
+                    "Já existe um veículo com essa placa."
+                );
             }
 
             if (chassiDuplicado) {
-                setErroChassi("Já existe um veículo com esse chassi.");
+                setErroChassi(
+                    "Já existe um veículo com esse chassi."
+                );
             }
 
             if (placaDuplicada || chassiDuplicado) {
@@ -209,7 +279,10 @@ export function VeiculoForm() {
                 <p>Carregando dados do formulário...</p>
             ) : erroCarregamento ? (
                 <>
-                    <Alert type="danger" message={erroCarregamento} />
+                    <Alert
+                        type="danger"
+                        message={erroCarregamento}
+                    />
 
                     <Button
                         label="Voltar"
@@ -220,100 +293,102 @@ export function VeiculoForm() {
             ) : (
                 <Card title="Dados do veículo">
                     <form onSubmit={salvar}>
-                        <Input
-                            label="Placa"
-                            name="placa"
-                            value={veiculo.placa}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                placa: event.target.value.toUpperCase()
-                            })}
-                            placeholder="Ex: ABC1D23"
-                            error={erroPlaca}
-                        />
-
-                        <Input
-                            label="Chassi"
-                            name="chassi"
-                            value={veiculo.chassi}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                chassi: event.target.value.toUpperCase()
-                            })}
-                            placeholder="Digite os 17 caracteres do chassi"
-                            error={erroChassi}
-                        />
-
-                        <Select
-                            label="Modelo"
-                            name="modeloId"
-                            value={veiculo.modeloId}
-                            options={modelos.map(modelo => ({
-                                value: modelo.id!,
-                                label: `${
-                                    marcas.find(
-                                        marca => marca.id === modelo.marcaId
-                                    )?.nome ?? "Marca desconhecida"
-                                } - ${modelo.nome} (${modelo.ano})`
-                            }))}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                modeloId: event.target.value
-                            })}
-                            error={erroModelo}
-                        />
-
-                        <Input
-                            label="Ano de fabricação"
-                            name="anoFabricacao"
-                            value={veiculo.anoFabricacao}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                anoFabricacao: event.target.value
-                            })}
-                            placeholder="Ex: 2025"
-                            error={erroAno}
-                        />
-
-                        <Input
-                            label="Cor"
-                            name="cor"
-                            value={veiculo.cor}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                cor: event.target.value
-                            })}
-                            placeholder="Ex: Branco"
-                            error={erroCor}
-                        />
-
-                        <Input
-                            label="Quilometragem (km)"
-                            name="kmRodado"
-                            value={veiculo.kmRodado}
-                            onChange={event => setVeiculo({
-                                ...veiculo,
-                                kmRodado: event.target.value
-                            })}
-                            placeholder="Ex: 15000"
-                            error={erroKm}
-                        />
-
-                        <div className="d-flex gap-2">
-                            <Button
-                                label={salvando ? "Salvando..." : "Salvar"}
-                                variant="success"
-                                type="submit"
-                                disabled={salvando}
+                        <fieldset disabled={salvando}>
+                            <Input
+                                label="Placa"
+                                name="placa"
+                                value={veiculo.placa}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    placa: event.target.value.toUpperCase()
+                                })}
+                                placeholder="Ex: ABC1D23"
+                                error={erroPlaca}
                             />
 
-                            <Button
-                                label="Cancelar"
-                                variant="secondary"
-                                disabled={salvando}
-                                onClick={() => navigate("/veiculos")}
+                            <Input
+                                label="Chassi"
+                                name="chassi"
+                                value={veiculo.chassi}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    chassi: event.target.value.toUpperCase()
+                                })}
+                                placeholder="Digite os 17 caracteres do chassi"
+                                error={erroChassi}
                             />
-                        </div>
+
+                            <Select
+                                label="Modelo"
+                                name="modeloId"
+                                value={veiculo.modeloId}
+                                options={modelos.map(modelo => ({
+                                    value: modelo.id!,
+                                    label: `${
+                                        marcas.find(
+                                            marca => marca.id === modelo.marcaId
+                                        )?.nome ?? "Marca desconhecida"
+                                    } - ${modelo.nome} (${modelo.ano})`
+                                }))}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    modeloId: event.target.value
+                                })}
+                                error={erroModelo}
+                            />
+
+                            <Input
+                                label="Ano de fabricação"
+                                name="anoFabricacao"
+                                value={veiculo.anoFabricacao}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    anoFabricacao: event.target.value
+                                })}
+                                placeholder="Ex: 2025"
+                                error={erroAno}
+                            />
+
+                            <Input
+                                label="Cor"
+                                name="cor"
+                                value={veiculo.cor}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    cor: event.target.value
+                                })}
+                                error={erroCor}
+                                placeholder="Ex: Branco"
+                            />
+
+                            <Input
+                                label="Quilometragem (km)"
+                                name="kmRodado"
+                                value={veiculo.kmRodado}
+                                onChange={event => setVeiculo({
+                                    ...veiculo,
+                                    kmRodado: event.target.value
+                                })}
+                                placeholder="Ex: 15000"
+                                error={erroKm}
+                            />
+
+                            <div className="d-flex gap-2">
+                                <Button
+                                    label={salvando ? "Salvando..." : "Salvar"}
+                                    variant="success"
+                                    type="submit"
+                                    disabled={salvando}
+                                />
+
+                                <Button
+                                    label="Cancelar"
+                                    variant="secondary"
+                                    disabled={salvando}
+                                    onClick={() => navigate("/veiculos")}
+                                />
+                            </div>
+                        </fieldset>
                     </form>
                 </Card>
             )}

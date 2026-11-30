@@ -148,7 +148,8 @@ export function PagamentoForm() {
         if (
             !/^\d+([,.]\d{1,2})?$/.test(valorTexto) ||
             !Number.isFinite(valor) ||
-            valor <= 0
+            valor <= 0 ||
+            valor > 1000000
         ) {
             novosErros.valor =
                 "Informe um valor maior que zero, com até duas casas decimais.";

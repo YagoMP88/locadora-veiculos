@@ -306,6 +306,18 @@ export function DevolucaoForm() {
                 return;
             }
 
+            if (
+                !Number.isFinite(totalAtualizado) ||
+                totalAtualizado <= 0 ||
+                totalAtualizado > 1000000
+            ) {
+                setErro(
+                    "O valor final da locação deve ser maior que zero e de até R$ 1.000.000,00."
+                );
+
+                return;
+            }
+
             const km = Number(kmDevolucao);
 
             const vistoria: Vistoria = {

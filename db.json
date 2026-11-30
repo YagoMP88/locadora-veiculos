@@ -82,7 +82,7 @@
       "placa": "HIJ7K89",
       "anoFabricacao": 2025,
       "cor": "Preto",
-      "kmRodado": 8000,
+      "kmRodado": 8500,
       "modeloId": "3"
     }
   ],
@@ -178,6 +178,18 @@
       "clienteId": "2",
       "veiculoId": "2",
       "id": "jTIRw4-oFf8"
+    },
+    {
+      "dataRetirada": "2026-12-10",
+      "dataDevolucaoPrevista": "2026-12-14",
+      "kmRetirada": 8000,
+      "valorTotal": 1250,
+      "status": "FINALIZADA",
+      "clienteId": "1",
+      "veiculoId": "3",
+      "id": "WsF650zLAPQ",
+      "dataDevolucaoReal": "2026-12-15",
+      "kmDevolucao": 8500
     }
   ],
   "contratos": [
@@ -194,6 +206,13 @@
       "termos": "O cliente compromete-se a devolver o veículo nas condições acordadas, respeitando o prazo e os valores estabelecidos na locação.",
       "locacaoId": "jTIRw4-oFf8",
       "id": "tauDsWlS0mo"
+    },
+    {
+      "numero": "CTR-WsF650zLAPQ",
+      "dataEmissao": "2026-11-30",
+      "termos": "O cliente compromete-se a devolver o veículo nas condições acordadas, respeitando o prazo e os valores estabelecidos na locação.",
+      "locacaoId": "WsF650zLAPQ",
+      "id": "25VH2GOG_WQ"
     }
   ],
   "vistorias": [
@@ -223,6 +242,24 @@
       "observacoes": "Veículo em boas condições",
       "locacaoId": "jTIRw4-oFf8",
       "id": "8F96G3iMpmg"
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-12-10",
+      "km": 8000,
+      "nivelCombustivel": "Cheio",
+      "observacoes": "",
+      "locacaoId": "WsF650zLAPQ",
+      "id": "tnJx1OrcdLc"
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-12-15",
+      "km": 8500,
+      "nivelCombustivel": "1/2",
+      "observacoes": "",
+      "locacaoId": "WsF650zLAPQ",
+      "id": "VfMO0DMMKIg"
     }
   ],
   "pagamentos": [
@@ -263,10 +300,18 @@
     {
       "numero": "NF-6lHTP6dOQ4Q",
       "serie": "1",
-      "dataEmissao": "2026-11-30",
+      "dataEmissao": "2026-12-08",
       "valor": 840,
       "locacaoId": "6lHTP6dOQ4Q",
       "id": "UDRAGGdIft8"
+    },
+    {
+      "numero": "NF-WsF650zLAPQ",
+      "serie": "1",
+      "dataEmissao": "2026-12-15",
+      "valor": 1250,
+      "locacaoId": "WsF650zLAPQ",
+      "id": "7LvWcVKPRS0"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
