@@ -1,75 +1,130 @@
-# React + TypeScript + Vite
+# Sistema de Locação de Veículos
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Aluno:** Yago Pereira Martins
 
-Currently, two official plugins are available:
+## Descrição
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Sistema web desenvolvido para o gerenciamento de uma locadora de veículos, permitindo controlar a frota, os clientes, as manutenções e todo o processo de locação, desde a retirada até a devolução do veículo.
 
-## React Compiler
+O projeto foi desenvolvido como atividade acadêmica, utilizando React, TypeScript, Bootstrap e uma API REST simulada com JSON Server.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tecnologias utilizadas
 
-## Expanding the ESLint configuration
+- React
+- TypeScript
+- Vite
+- Bootstrap
+- React Router
+- Axios
+- JSON Server
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Funcionalidades
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Cadastro, edição, listagem e exclusão de marcas.
+- Gerenciamento de categorias e valores das diárias.
+- Gerenciamento de modelos e veículos.
+- Cadastro e controle de manutenções.
+- Cadastro de clientes e validação da CNH.
+- Abertura, finalização e cancelamento de locações.
+- Cálculo automático dos valores das locações.
+- Geração de contratos.
+- Vistorias de retirada e devolução.
+- Registro e controle de pagamentos.
+- Emissão simulada de notas fiscais.
+- Consulta da disponibilidade dos veículos.
+- Filtros de locações e manutenções.
+- Validação das regras de negócio e dos relacionamentos.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Como executar
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Pré-requisitos
 
+- Node.js 24
+- npm
+
+### Instalação das dependências
+
+Na raiz do projeto, instale as dependências com o comando abaixo.
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Iniciar a API
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+No primeiro terminal, inicie o JSON Server na raiz do projeto.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run server
 ```
+
+A API usa a porta 3001 e fica disponível em [http://localhost:3001](http://localhost:3001).
+
+### Iniciar a aplicação
+
+No segundo terminal, inicie o Vite na raiz do projeto.
+
+```bash
+npm run dev
+```
+
+Abra [http://localhost:5173](http://localhost:5173) no navegador.
+
+Os dois terminais devem permanecer em execução durante a utilização do sistema.
+
+## Estrutura do projeto
+
+```text
+src/
+├── components/
+├── models/
+├── pages/
+├── service/
+├── App.tsx
+└── main.tsx
+```
+
+- components: componentes reutilizáveis da interface.
+- models: interfaces, tipos e funções auxiliares.
+- pages: páginas e formulários do sistema.
+- service: comunicação com a API REST.
+
+O arquivo db.json contém as coleções e os dados de exemplo utilizados pelo JSON Server.
+
+## Capturas de tela
+
+As imagens mostram a aplicação em execução com os registros de exemplo em db.json.
+
+### Página inicial
+
+![Página inicial](screenshots/inicio.png)
+
+### Veículos
+
+![Veículos](screenshots/veiculos.png)
+
+### Clientes
+
+![Clientes](screenshots/clientes.png)
+
+### Manutenções
+
+![Manutenções](screenshots/manutencoes.png)
+
+### Locações
+
+![Locações](screenshots/locacoes.png)
+
+### Nova locação
+
+![Nova locação](screenshots/nova-locacao.png)
+
+### Detalhes da locação
+
+![Detalhes da locação](screenshots/detalhes-locacao.png)
+
+### Pagamentos e nota fiscal
+
+A seção financeira fica na tela de detalhes de uma locação.
+
+![Pagamentos e nota fiscal](screenshots/financeiro.png)
