@@ -15,6 +15,8 @@ import { ClienteList } from "./pages/clientes/ClienteList";
 import { ClienteForm } from "./pages/clientes/ClienteForm";
 import { LocacaoList } from "./pages/locacoes/LocacaoList";
 import { LocacaoForm } from "./pages/locacoes/LocacaoForm";
+import { LocacaoDetalhe } from "./pages/locacoes/LocacaoDetalhe";
+import { DevolucaoForm } from "./pages/locacoes/DevolucaoForm";
 
 export function App() {
     return (
@@ -64,6 +66,10 @@ export function App() {
                     <Route path="/locacoes" element={<LocacaoList />} />
 
                     <Route path="/locacoes/novo" element={<LocacaoForm />} />
+
+                    <Route path="/locacoes/:id" element={<LocacaoDetalhe />} />
+
+                    <Route path="/locacoes/:id/devolucao" element={<DevolucaoForm />} />
                 </Routes>
             </main>
         </BrowserRouter>

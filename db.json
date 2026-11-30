@@ -64,7 +64,7 @@
       "placa": "ABC1D23",
       "anoFabricacao": 2024,
       "cor": "Prata",
-      "kmRodado": 15000,
+      "kmRodado": 15350,
       "modeloId": "1"
     },
     {
@@ -139,11 +139,13 @@
       "dataRetirada": "2026-12-01",
       "dataDevolucaoPrevista": "2026-12-06",
       "kmRetirada": 15000,
-      "valorTotal": 600,
-      "status": "ABERTA",
+      "valorTotal": 840,
+      "status": "FINALIZADA",
       "clienteId": "1",
       "veiculoId": "1",
-      "id": "6lHTP6dOQ4Q"
+      "id": "6lHTP6dOQ4Q",
+      "dataDevolucaoReal": "2026-12-08",
+      "kmDevolucao": 15350
     }
   ],
   "contratos": [
@@ -164,6 +166,15 @@
       "observacoes": "Veículo em Boas condições",
       "locacaoId": "6lHTP6dOQ4Q",
       "id": "dxusyMqPM5U"
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-12-08",
+      "km": 15350,
+      "nivelCombustivel": "1/2",
+      "observacoes": "Veículo devolvido em boas condições",
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "84FNjEwaCvU"
     }
   ],
   "pagamentos": [],
