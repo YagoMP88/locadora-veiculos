@@ -119,8 +119,9 @@
       "descricao": "Alinhagem",
       "valor": 200,
       "veiculoId": "1",
-      "status": "EM_ANDAMENTO",
-      "id": "txn4GpHnoeI"
+      "status": "CONCLUIDA",
+      "id": "txn4GpHnoeI",
+      "dataConclusao": "2026-12-03"
     }
   ],
   "clientes": [

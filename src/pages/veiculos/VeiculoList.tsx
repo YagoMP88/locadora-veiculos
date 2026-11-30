@@ -4,14 +4,21 @@ import { Table } from "../../components/Table";
 import { Alert } from "../../components/Alert";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
+import { Select } from "../../components/Select";
 import { veiculoService } from "../../service/veiculoService";
 import { modeloService } from "../../service/modeloService";
 import { marcaService } from "../../service/marcaService";
 import { manutencaoService } from "../../service/manutencaoService";
 import { locacaoService } from "../../service/locacaoService";
+import { veiculoEmManutencao } from "../../models/Manutencao";
 import type { Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
 import type { Marca } from "../../models/Marca";
+import type { Locacao } from "../../models/Locacao";
+import type { Manutencao } from "../../models/Manutencao";
+
+type SituacaoVeiculo =
+    "DISPONIVEL" | "LOCADO" | "EM_MANUTENCAO";
 
 export function VeiculoList() {
     const navigate = useNavigate();
@@ -19,6 +26,12 @@ export function VeiculoList() {
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
     const [modelos, setModelos] = useState<Modelo[]>([]);
     const [marcas, setMarcas] = useState<Marca[]>([]);
+    const [locacoes, setLocacoes] = useState<Locacao[]>([]);
+    const [manutencoes, setManutencoes] =
+        useState<Manutencao[]>([]);
+
+    const [filtroSituacao, setFiltroSituacao] =
+        useState<SituacaoVeiculo | "">("");
 
     const [erro, setErro] = useState<string>("");
     const [carregando, setCarregando] = useState<boolean>(true);
@@ -26,7 +39,8 @@ export function VeiculoList() {
     const [veiculoSelecionado, setVeiculoSelecionado] =
         useState<Veiculo | null>(null);
 
-    const [excluindo, setExcluindo] = useState<boolean>(false);
+    const [excluindo, setExcluindo] =
+        useState<boolean>(false);
 
     const [mensagem, setMensagem] = useState<string>("");
     const [tipoMensagem, setTipoMensagem] = useState<
@@ -37,12 +51,22 @@ export function VeiculoList() {
         Promise.all([
             veiculoService.listar(),
             modeloService.listar(),
-            marcaService.listar()
+            marcaService.listar(),
+            locacaoService.listar(),
+            manutencaoService.listar()
         ])
-            .then(([veiculos, modelos, marcas]) => {
+            .then(([
+                veiculos,
+                modelos,
+                marcas,
+                locacoes,
+                manutencoes
+            ]) => {
                 setVeiculos(veiculos);
                 setModelos(modelos);
                 setMarcas(marcas);
+                setLocacoes(locacoes);
+                setManutencoes(manutencoes);
             })
             .catch(() => {
                 setErro("Não foi possível carregar os veículos.");
@@ -65,6 +89,64 @@ export function VeiculoList() {
             marca => marca.id === modelo?.marcaId
         )?.nome ?? "Não encontrada";
     }
+
+    function buscarSituacao(
+        veiculo: Veiculo
+    ): SituacaoVeiculo {
+        const locado = locacoes.some(
+            locacao =>
+                locacao.veiculoId === veiculo.id &&
+                locacao.status === "ABERTA"
+        );
+
+        if (locado) {
+            return "LOCADO";
+        }
+
+        if (
+            veiculoEmManutencao(
+                veiculo.id ?? "",
+                manutencoes
+            )
+        ) {
+            return "EM_MANUTENCAO";
+        }
+
+        return "DISPONIVEL";
+    }
+
+    function renderizarSituacao(veiculo: Veiculo) {
+        const situacao = buscarSituacao(veiculo);
+
+        switch (situacao) {
+            case "LOCADO":
+                return (
+                    <span className="badge bg-primary">
+                        Locado
+                    </span>
+                );
+
+            case "EM_MANUTENCAO":
+                return (
+                    <span className="badge bg-warning text-dark">
+                        Em manutenção
+                    </span>
+                );
+
+            case "DISPONIVEL":
+                return (
+                    <span className="badge bg-success">
+                        Disponível
+                    </span>
+                );
+        }
+    }
+
+    const veiculosFiltrados = veiculos.filter(
+        veiculo =>
+            !filtroSituacao ||
+            buscarSituacao(veiculo) === filtroSituacao
+    );
 
     async function excluirVeiculo() {
         if (!veiculoSelecionado?.id || excluindo) {
@@ -136,51 +218,99 @@ export function VeiculoList() {
             {carregando ? (
                 <p>Carregando veículos...</p>
             ) : !erro && (
-                <Table<Veiculo>
-                    columns={[
-                        {
-                            header: "Placa",
-                            render: veiculo => veiculo.placa
-                        },
-                        {
-                            header: "Marca",
-                            render: veiculo =>
-                                buscarNomeMarca(veiculo.modeloId)
-                        },
-                        {
-                            header: "Modelo",
-                            render: veiculo =>
-                                buscarNomeModelo(veiculo.modeloId)
-                        },
-                        {
-                            header: "Ano",
-                            render: veiculo => veiculo.anoFabricacao
-                        },
-                        {
-                            header: "Cor",
-                            render: veiculo => veiculo.cor
-                        },
-                        {
-                            header: "Quilometragem",
-                            render: veiculo =>
-                                `${veiculo.kmRodado.toLocaleString("pt-BR")} km`
-                        },
-                        {
-                            header: "Chassi",
-                            render: veiculo => veiculo.chassi
-                        }
-                    ]}
-                    data={veiculos}
-                    onEdit={veiculo => {
-                        if (veiculo.id) {
-                            navigate(`/veiculos/${veiculo.id}/editar`);
-                        }
-                    }}
-                    onDelete={veiculo => {
-                        setMensagem("");
-                        setVeiculoSelecionado(veiculo);
-                    }}
-                />
+                <>
+                    <div className="row mb-3">
+                        <div className="col-md-4">
+                            <Select
+                                label="Filtrar por situação"
+                                name="filtroSituacao"
+                                value={filtroSituacao}
+                                options={[
+                                    {
+                                        value: "DISPONIVEL",
+                                        label: "Disponível"
+                                    },
+                                    {
+                                        value: "LOCADO",
+                                        label: "Locado"
+                                    },
+                                    {
+                                        value: "EM_MANUTENCAO",
+                                        label: "Em manutenção"
+                                    }
+                                ]}
+                                onChange={event =>
+                                    setFiltroSituacao(
+                                        event.target.value as SituacaoVeiculo | ""
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <div className="col-md-4 d-flex align-items-center">
+                            <Button
+                                label="Limpar filtro"
+                                variant="secondary"
+                                onClick={() =>
+                                    setFiltroSituacao("")
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    <Table<Veiculo>
+                        columns={[
+                            {
+                                header: "Placa",
+                                render: veiculo => veiculo.placa
+                            },
+                            {
+                                header: "Marca",
+                                render: veiculo =>
+                                    buscarNomeMarca(veiculo.modeloId)
+                            },
+                            {
+                                header: "Modelo",
+                                render: veiculo =>
+                                    buscarNomeModelo(veiculo.modeloId)
+                            },
+                            {
+                                header: "Ano",
+                                render: veiculo => veiculo.anoFabricacao
+                            },
+                            {
+                                header: "Cor",
+                                render: veiculo => veiculo.cor
+                            },
+                            {
+                                header: "Quilometragem",
+                                render: veiculo =>
+                                    `${veiculo.kmRodado.toLocaleString("pt-BR")} km`
+                            },
+                            {
+                                header: "Chassi",
+                                render: veiculo => veiculo.chassi
+                            },
+                            {
+                                header: "Situação",
+                                render: veiculo =>
+                                    renderizarSituacao(veiculo)
+                            }
+                        ]}
+                        data={veiculosFiltrados}
+                        onEdit={veiculo => {
+                            if (veiculo.id) {
+                                navigate(
+                                    `/veiculos/${veiculo.id}/editar`
+                                );
+                            }
+                        }}
+                        onDelete={veiculo => {
+                            setMensagem("");
+                            setVeiculoSelecionado(veiculo);
+                        }}
+                    />
+                </>
             )}
 
             <Modal
