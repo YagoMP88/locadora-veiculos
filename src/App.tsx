@@ -13,6 +13,8 @@ import { ManutencaoList } from "./pages/manutencoes/ManutencaoList";
 import { ManutencaoForm } from "./pages/manutencoes/ManutencaoForm";
 import { ClienteList } from "./pages/clientes/ClienteList";
 import { ClienteForm } from "./pages/clientes/ClienteForm";
+import { LocacaoList } from "./pages/locacoes/LocacaoList";
+import { LocacaoForm } from "./pages/locacoes/LocacaoForm";
 
 export function App() {
     return (
@@ -59,7 +61,9 @@ export function App() {
 
                     <Route path="/manutencoes/:id/editar" element={<ManutencaoForm key="editar" />} />
 
-                    <Route path="/locacoes" element={<h1>Locações</h1>} />
+                    <Route path="/locacoes" element={<LocacaoList />} />
+
+                    <Route path="/locacoes/novo" element={<LocacaoForm />} />
                 </Routes>
             </main>
         </BrowserRouter>

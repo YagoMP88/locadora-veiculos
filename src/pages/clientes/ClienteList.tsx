@@ -7,6 +7,7 @@ import { Modal } from "../../components/Modal";
 import { clienteService } from "../../service/clienteService";
 import { locacaoService } from "../../service/locacaoService";
 import type { Cliente } from "../../models/Cliente";
+import { cnhVencida } from "../../models/Cliente";
 
 export function ClienteList() {
     const navigate = useNavigate();
@@ -39,13 +40,6 @@ export function ClienteList() {
             /^(\d{3})(\d{3})(\d{3})(\d{2})$/,
             "$1.$2.$3-$4"
         );
-    }
-
-    function cnhVencida(validade: string): boolean {
-        const hoje = new Date();
-        const vencimento = new Date(`${validade}T23:59:59.999`);
-
-        return vencimento < hoje;
     }
 
     async function excluirCliente() {

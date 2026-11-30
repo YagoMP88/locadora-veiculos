@@ -134,9 +134,38 @@
       "endereco": "Rua C, 300, Goiânia - GO"
     }
   ],
-  "locacoes": [],
-  "contratos": [],
-  "vistorias": [],
+  "locacoes": [
+    {
+      "dataRetirada": "2026-12-01",
+      "dataDevolucaoPrevista": "2026-12-06",
+      "kmRetirada": 15000,
+      "valorTotal": 600,
+      "status": "ABERTA",
+      "clienteId": "1",
+      "veiculoId": "1",
+      "id": "6lHTP6dOQ4Q"
+    }
+  ],
+  "contratos": [
+    {
+      "numero": "CTR-6lHTP6dOQ4Q",
+      "dataEmissao": "2026-11-30",
+      "termos": "O cliente compromete-se a devolver o veículo nas condições acordadas, respeitando o prazo e os valores estabelecidos na locação.",
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "aFQsisBdyHk"
+    }
+  ],
+  "vistorias": [
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-12-01",
+      "km": 15000,
+      "nivelCombustivel": "Cheio",
+      "observacoes": "Veículo em Boas condições",
+      "locacaoId": "6lHTP6dOQ4Q",
+      "id": "dxusyMqPM5U"
+    }
+  ],
   "pagamentos": [],
   "notasFiscais": [],
   "$schema": "./node_modules/json-server/schema.json"

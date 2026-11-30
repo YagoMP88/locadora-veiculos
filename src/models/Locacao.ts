@@ -22,3 +22,32 @@ export const locacaoInicial: Locacao = {
     clienteId: "",
     veiculoId: ""
 };
+
+export function calcularDiarias(
+    dataRetirada: string,
+    dataDevolucao: string
+): number {
+    if (!dataRetirada || !dataDevolucao) {
+        return 0;
+    }
+
+    const retirada = new Date(dataRetirada);
+    const devolucao = new Date(dataDevolucao);
+
+    const diferenca = devolucao.getTime() - retirada.getTime();
+
+    if (!Number.isFinite(diferenca) || diferenca <= 0) {
+        return 0;
+    }
+
+    const milissegundosPorDia = 1000 * 60 * 60 * 24;
+
+    return Math.ceil(diferenca / milissegundosPorDia);
+}
+
+export function calcularValorLocacao(
+    quantidadeDiarias: number,
+    valorDiaria: number
+): number {
+    return Math.round(quantidadeDiarias * valorDiaria * 100) / 100;
+}
