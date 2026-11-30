@@ -5,6 +5,8 @@ import { MarcaList } from "./pages/marcas/MarcaList";
 import { MarcaForm } from "./pages/marcas/MarcaForm";
 import { CategoriaList } from "./pages/categorias/CategoriaList";
 import { CategoriaForm } from "./pages/categorias/CategoriaForm";
+import { ModeloList } from "./pages/modelos/ModeloList";
+import { ModeloForm } from "./pages/modelos/ModeloForm";
 
 export function App() {
     return (
@@ -27,7 +29,11 @@ export function App() {
 
                     <Route path="/categorias/:id/editar" element={<CategoriaForm key="editar" />} />
 
-                    <Route path="/modelos" element={<h1>Modelos</h1>} />
+                    <Route path="/modelos" element={<ModeloList />} />
+
+                    <Route path="/modelos/novo" element={<ModeloForm key="novo" />} />
+
+                    <Route path="/modelos/:id/editar" element={<ModeloForm key="editar" />} />
 
                     <Route path="/veiculos" element={<h1>Veículos</h1>} />
 
