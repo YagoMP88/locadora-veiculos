@@ -86,7 +86,22 @@
       "modeloId": "3"
     }
   ],
-  "manutencoes": [],
+  "manutencoes": [
+    {
+      "data": "2026-11-20",
+      "descricao": "Troca de Oleo",
+      "valor": 280.75,
+      "veiculoId": "1",
+      "id": "X4zjPBrnudU"
+    },
+    {
+      "data": "2026-11-28",
+      "descricao": "Revisão Preventiva",
+      "valor": 0,
+      "veiculoId": "1",
+      "id": "Oqq2iTR-viA"
+    }
+  ],
   "clientes": [
     {
       "id": "1",
