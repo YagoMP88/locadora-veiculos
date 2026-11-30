@@ -211,10 +211,9 @@ export function LocacaoDetalhe() {
             ) * 100
     ) / 100;
 
-    const saldoRestante = Math.max(
-        0,
-        Math.round((locacao.valorTotal - totalPago) * 100) / 100
-    );
+    const saldoRestante = locacao.status === "CANCELADA" ? 0
+        : Math.max(0,Math.round((locacao.valorTotal - totalPago) * 100) / 100
+        );
 
     return (
         <div className="mb-4">
@@ -229,15 +228,25 @@ export function LocacaoDetalhe() {
                     </div>
                 </div>
 
-               <div className="d-flex gap-2 flex-wrap">
+                <div className="d-flex gap-2 flex-wrap">
                     {locacao.status === "ABERTA" && (
-                        <Button
-                            label="Registrar devolução"
-                            variant="success"
-                            onClick={() =>
-                                navigate(`/locacoes/${id}/devolucao`)
-                            }
-                        />
+                        <>
+                            <Button
+                                label="Registrar devolução"
+                                variant="success"
+                                onClick={() =>
+                                    navigate(`/locacoes/${id}/devolucao`)
+                                }
+                            />
+
+                            <Button
+                                label="Cancelar locação"
+                                variant="danger"
+                                onClick={() =>
+                                    navigate(`/locacoes/${id}/cancelamento`)
+                                }
+                            />
+                        </>
                     )}
 
                     <Button
@@ -247,6 +256,13 @@ export function LocacaoDetalhe() {
                     />
                 </div>
             </div>
+
+            {locacao.status === "CANCELADA" && (
+                <Alert
+                    type="warning"
+                    message="Esta locação foi cancelada. Os dados abaixo foram preservados para consulta do histórico."
+                />
+            )}
 
             <Card title="Dados da locação">
                 <div className="row">

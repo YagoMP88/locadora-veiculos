@@ -19,6 +19,7 @@ import { LocacaoDetalhe } from "./pages/locacoes/LocacaoDetalhe";
 import { DevolucaoForm } from "./pages/locacoes/DevolucaoForm";
 import { PagamentoForm } from "./pages/locacoes/PagamentoForm";
 import { NotaFiscalForm } from "./pages/locacoes/NotaFiscalForm";
+import { CancelamentoForm } from "./pages/locacoes/CancelamentoForm";
 
 export function App() {
     return (
@@ -78,6 +79,8 @@ export function App() {
                     <Route path="/locacoes/:id/pagamentos/:pagamentoId/editar" element={<PagamentoForm key="editar" />} />
 
                     <Route path="/locacoes/:id/nota-fiscal" element={<NotaFiscalForm />} />
+
+                    <Route path="/locacoes/:id/cancelamento" element={<CancelamentoForm />} />
                 </Routes>
             </main>
         </BrowserRouter>
