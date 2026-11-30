@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { Home } from "./pages/Home";
+import { MarcaList } from "./pages/marcas/MarcaList";
+import { MarcaForm } from "./pages/marcas/MarcaForm";
 
 export function App() {
     return (
@@ -11,7 +13,11 @@ export function App() {
                 <Routes>
                     <Route path="/" element={<Home />} />
 
-                    <Route path="/marcas" element={<h1>Marcas</h1>} />
+                    <Route path="/marcas" element={<MarcaList />} />
+
+                    <Route path="/marcas/novo" element={<MarcaForm />} />
+
+                    <Route path="/marcas/:id/editar" element={<MarcaForm key="editar" />} />
 
                     <Route path="/categorias" element={<h1>Categorias</h1>} />
 

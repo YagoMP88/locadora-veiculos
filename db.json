@@ -11,23 +11,27 @@
     {
       "id": "3",
       "nome": "Toyota"
+    },
+    {
+      "nome": "BYD",
+      "id": "l9qzEA3B6XE"
     }
   ],
   "categorias": [
     {
       "id": "1",
       "nome": "Econômico",
-      "valorLocacao": 120.00
+      "valorLocacao": 120
     },
     {
       "id": "2",
       "nome": "Intermediário",
-      "valorLocacao": 180.00
+      "valorLocacao": 180
     },
     {
       "id": "3",
       "nome": "SUV",
-      "valorLocacao": 250.00
+      "valorLocacao": 250
     }
   ],
   "modelos": [
@@ -119,5 +123,6 @@
   "contratos": [],
   "vistorias": [],
   "pagamentos": [],
-  "notasFiscais": []
+  "notasFiscais": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }
