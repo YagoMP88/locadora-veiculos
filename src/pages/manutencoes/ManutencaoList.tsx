@@ -8,31 +8,43 @@ import { Select } from "../../components/Select";
 import { manutencaoService } from "../../service/manutencaoService";
 import { veiculoService } from "../../service/veiculoService";
 import { modeloService } from "../../service/modeloService";
-import type { Manutencao } from "../../models/Manutencao";
+import type {
+    Manutencao,
+    StatusManutencao
+} from "../../models/Manutencao";
 import type { Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
 
 export function ManutencaoList() {
     const navigate = useNavigate();
 
-    const [manutencoes, setManutencoes] = useState<Manutencao[]>([]);
+    const [manutencoes, setManutencoes] =
+        useState<Manutencao[]>([]);
+
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
     const [modelos, setModelos] = useState<Modelo[]>([]);
 
-    const [filtroVeiculo, setFiltroVeiculo] = useState<string>("");
+    const [filtroVeiculo, setFiltroVeiculo] =
+        useState<string>("");
+
+    const [filtroStatus, setFiltroStatus] =
+        useState<StatusManutencao | "">("");
 
     const [erro, setErro] = useState<string>("");
-    const [carregando, setCarregando] = useState<boolean>(true);
+    const [carregando, setCarregando] =
+        useState<boolean>(true);
 
     const [manutencaoSelecionada, setManutencaoSelecionada] =
         useState<Manutencao | null>(null);
 
-    const [excluindo, setExcluindo] = useState<boolean>(false);
+    const [excluindo, setExcluindo] =
+        useState<boolean>(false);
 
-    const [mensagem, setMensagem] = useState<string>("");
-    const [tipoMensagem, setTipoMensagem] = useState<
-        "success" | "danger" | "warning"
-    >("success");
+    const [mensagem, setMensagem] =
+        useState<string>("");
+
+    const [tipoMensagem, setTipoMensagem] =
+        useState<"success" | "danger" | "warning">("success");
 
     useEffect(() => {
         Promise.all([
@@ -53,7 +65,7 @@ export function ManutencaoList() {
 
     function buscarNomeVeiculo(veiculoId: string): string {
         const veiculo = veiculos.find(
-            veiculo => veiculo.id === veiculoId
+            item => item.id === veiculoId
         );
 
         if (!veiculo) {
@@ -61,18 +73,33 @@ export function ManutencaoList() {
         }
 
         const modelo = modelos.find(
-            modelo => modelo.id === veiculo.modeloId
+            item => item.id === veiculo.modeloId
         );
 
-        return `${veiculo.placa} - ${modelo?.nome ?? "Modelo desconhecido"}`;
+        return `${veiculo.placa} - ${
+            modelo?.nome ?? "Modelo desconhecido"
+        }`;
+    }
+
+    function formatarData(data?: string): string {
+        return data
+            ? data.split("-").reverse().join("/")
+            : "-";
     }
 
     const manutencoesFiltradas = manutencoes
         .filter(manutencao =>
-            !filtroVeiculo ||
-            manutencao.veiculoId === filtroVeiculo
+            (!filtroVeiculo ||
+                manutencao.veiculoId === filtroVeiculo) &&
+            (!filtroStatus ||
+                manutencao.status === filtroStatus)
         )
         .sort((a, b) => b.data.localeCompare(a.data));
+
+    function limparFiltros() {
+        setFiltroVeiculo("");
+        setFiltroStatus("");
+    }
 
     async function excluirManutencao() {
         if (!manutencaoSelecionada?.id || excluindo) {
@@ -92,6 +119,7 @@ export function ManutencaoList() {
 
             setTipoMensagem("success");
             setMensagem("Manutenção excluída com sucesso!");
+
         } catch {
             setTipoMensagem("danger");
             setMensagem("Não foi possível excluir a manutenção.");
@@ -103,7 +131,7 @@ export function ManutencaoList() {
 
     return (
         <div>
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                 <h1 className="mb-0">Manutenções</h1>
 
                 <Button
@@ -125,7 +153,7 @@ export function ManutencaoList() {
             ) : !erro && (
                 <>
                     <div className="row align-items-center">
-                        <div className="col-md-6">
+                        <div className="col-md-5">
                             <Select
                                 label="Filtrar por veículo"
                                 name="filtroVeiculo"
@@ -140,11 +168,34 @@ export function ManutencaoList() {
                             />
                         </div>
 
+                        <div className="col-md-4">
+                            <Select
+                                label="Filtrar por status"
+                                name="filtroStatus"
+                                value={filtroStatus}
+                                options={[
+                                    {
+                                        value: "EM_ANDAMENTO",
+                                        label: "Em andamento"
+                                    },
+                                    {
+                                        value: "CONCLUIDA",
+                                        label: "Concluída"
+                                    }
+                                ]}
+                                onChange={event =>
+                                    setFiltroStatus(
+                                        event.target.value as StatusManutencao | ""
+                                    )
+                                }
+                            />
+                        </div>
+
                         <div className="col-md-auto">
                             <Button
-                                label="Limpar filtro"
+                                label="Limpar filtros"
                                 variant="secondary"
-                                onClick={() => setFiltroVeiculo("")}
+                                onClick={limparFiltros}
                             />
                         </div>
                     </div>
@@ -152,32 +203,58 @@ export function ManutencaoList() {
                     <Table<Manutencao>
                         columns={[
                             {
-                                header: "Data",
-                                render: manutencao =>
-                                    manutencao.data.split("-").reverse().join("/")
-                            },
-                            {
                                 header: "Veículo",
                                 render: manutencao =>
                                     buscarNomeVeiculo(manutencao.veiculoId)
                             },
                             {
+                                header: "Início",
+                                render: manutencao =>
+                                    formatarData(manutencao.data)
+                            },
+                            {
+                                header: "Conclusão",
+                                render: manutencao =>
+                                    formatarData(manutencao.dataConclusao)
+                            },
+                            {
                                 header: "Descrição",
-                                render: manutencao => manutencao.descricao
+                                render: manutencao =>
+                                    manutencao.descricao
                             },
                             {
                                 header: "Valor",
                                 render: manutencao =>
-                                    manutencao.valor.toLocaleString("pt-BR", {
-                                        style: "currency",
-                                        currency: "BRL"
-                                    })
+                                    manutencao.valor.toLocaleString(
+                                        "pt-BR",
+                                        {
+                                            style: "currency",
+                                            currency: "BRL"
+                                        }
+                                    )
+                            },
+                            {
+                                header: "Status",
+                                render: manutencao =>
+                                    manutencao.status === "EM_ANDAMENTO"
+                                        ? (
+                                            <span className="badge bg-warning text-dark">
+                                                Em andamento
+                                            </span>
+                                        )
+                                        : (
+                                            <span className="badge bg-success">
+                                                Concluída
+                                            </span>
+                                        )
                             }
                         ]}
                         data={manutencoesFiltradas}
                         onEdit={manutencao => {
                             if (manutencao.id) {
-                                navigate(`/manutencoes/${manutencao.id}/editar`);
+                                navigate(
+                                    `/manutencoes/${manutencao.id}/editar`
+                                );
                             }
                         }}
                         onDelete={manutencao => {
@@ -200,7 +277,9 @@ export function ManutencaoList() {
             >
                 <p>
                     Deseja realmente excluir a manutenção{" "}
-                    <strong>{manutencaoSelecionada?.descricao}</strong>?
+                    <strong>
+                        {manutencaoSelecionada?.descricao}
+                    </strong>?
                 </p>
             </Modal>
         </div>

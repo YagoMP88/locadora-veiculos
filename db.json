@@ -89,17 +89,38 @@
   "manutencoes": [
     {
       "data": "2026-11-20",
+      "dataConclusao": "2026-11-20",
       "descricao": "Troca de Oleo",
       "valor": 280.75,
       "veiculoId": "1",
+      "status": "CONCLUIDA",
       "id": "X4zjPBrnudU"
     },
     {
       "data": "2026-11-28",
+      "dataConclusao": "2026-11-29",
       "descricao": "Revisão Preventiva",
       "valor": 0,
       "veiculoId": "1",
+      "status": "CONCLUIDA",
       "id": "Oqq2iTR-viA"
+    },
+    {
+      "data": "2026-11-30",
+      "descricao": "Substituição das pastilhas de freio",
+      "valor": 350,
+      "veiculoId": "1",
+      "status": "CONCLUIDA",
+      "id": "OKT7h36Ty2o",
+      "dataConclusao": "2026-12-01"
+    },
+    {
+      "data": "2026-12-02",
+      "descricao": "Alinhagem",
+      "valor": 200,
+      "veiculoId": "1",
+      "status": "EM_ANDAMENTO",
+      "id": "txn4GpHnoeI"
     }
   ],
   "clientes": [

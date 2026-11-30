@@ -20,6 +20,7 @@ import type { Modelo } from "../../models/Modelo";
 import type { Categoria } from "../../models/Categoria";
 import type { Contrato } from "../../models/Contrato";
 import type { Vistoria } from "../../models/Vistoria";
+import type { Manutencao } from "../../models/Manutencao";
 import { locacaoService } from "../../service/locacaoService";
 import { clienteService } from "../../service/clienteService";
 import { veiculoService } from "../../service/veiculoService";
@@ -27,6 +28,7 @@ import { modeloService } from "../../service/modeloService";
 import { categoriaService } from "../../service/categoriaService";
 import { contratoService } from "../../service/contratoService";
 import { vistoriaService } from "../../service/vistoriaService";
+import { manutencaoService } from "../../service/manutencaoService";
 
 type ErrosLocacao = Partial<Record<
     "clienteId" |
@@ -44,19 +46,34 @@ interface DadosLocacao {
     modelos: Modelo[];
     categorias: Categoria[];
     locacoes: Locacao[];
+    manutencoes: Manutencao[];
 }
 
 async function carregarDados(): Promise<DadosLocacao> {
-    const [clientes, veiculos, modelos, categorias, locacoes] =
-        await Promise.all([
-            clienteService.listar(),
-            veiculoService.listar(),
-            modeloService.listar(),
-            categoriaService.listar(),
-            locacaoService.listar()
-        ]);
+    const [
+        clientes,
+        veiculos,
+        modelos,
+        categorias,
+        locacoes,
+        manutencoes
+    ] = await Promise.all([
+        clienteService.listar(),
+        veiculoService.listar(),
+        modeloService.listar(),
+        categoriaService.listar(),
+        locacaoService.listar(),
+        manutencaoService.listar()
+    ]);
 
-    return { clientes, veiculos, modelos, categorias, locacoes };
+    return {
+        clientes,
+        veiculos,
+        modelos,
+        categorias,
+        locacoes,
+        manutencoes
+    };
 }
 
 function buscarCategoria(
@@ -72,29 +89,56 @@ function buscarCategoria(
     );
 }
 
+function veiculoLocado(
+    veiculoId: string,
+    locacoes: Locacao[]
+): boolean {
+    return locacoes.some(
+        item =>
+            item.veiculoId === veiculoId &&
+            item.status === "ABERTA"
+    );
+}
+
+function veiculoEmManutencao(
+    veiculoId: string,
+    manutencoes: Manutencao[]
+): boolean {
+    return manutencoes.some(
+        item =>
+            item.veiculoId === veiculoId &&
+            item.status === "EM_ANDAMENTO"
+    );
+}
+
 export function LocacaoForm() {
     const navigate = useNavigate();
 
-    const [locacao, setLocacao] = useState<Locacao>(locacaoInicial);
+    const [locacao, setLocacao] =
+        useState<Locacao>(locacaoInicial);
 
     const [dados, setDados] = useState<DadosLocacao>({
         clientes: [],
         veiculos: [],
         modelos: [],
         categorias: [],
-        locacoes: []
+        locacoes: [],
+        manutencoes: []
     });
 
     const [kmRetirada, setKmRetirada] = useState<string>("");
-    const [nivelCombustivel, setNivelCombustivel] = useState<string>("");
+    const [nivelCombustivel, setNivelCombustivel] =
+        useState<string>("");
     const [observacoes, setObservacoes] = useState<string>("");
 
     const [erros, setErros] = useState<ErrosLocacao>({});
     const [erro, setErro] = useState<string>("");
-    const [erroCarregamento, setErroCarregamento] = useState<string>("");
+    const [erroCarregamento, setErroCarregamento] =
+        useState<string>("");
     const [carregando, setCarregando] = useState<boolean>(true);
     const [salvando, setSalvando] = useState<boolean>(false);
-    const [falhaCritica, setFalhaCritica] = useState<boolean>(false);
+    const [falhaCritica, setFalhaCritica] =
+        useState<boolean>(false);
 
     useEffect(() => {
         carregarDados()
@@ -108,11 +152,10 @@ export function LocacaoForm() {
     }, []);
 
     const veiculosDisponiveis = dados.veiculos.filter(
-        veiculo => !dados.locacoes.some(
-            item =>
-                item.veiculoId === veiculo.id &&
-                item.status === "ABERTA"
-        )
+        veiculo =>
+            !!veiculo.id &&
+            !veiculoLocado(veiculo.id, dados.locacoes) &&
+            !veiculoEmManutencao(veiculo.id, dados.manutencoes)
     );
 
     const veiculoSelecionado = veiculosDisponiveis.find(
@@ -124,7 +167,8 @@ export function LocacaoForm() {
         dados
     );
 
-    const valorDiaria = categoriaSelecionada?.valorLocacao ?? 0;
+    const valorDiaria =
+        categoriaSelecionada?.valorLocacao ?? 0;
 
     const quantidadeDiarias = calcularDiarias(
         locacao.dataRetirada,
@@ -176,7 +220,10 @@ export function LocacaoForm() {
             item => item.id === locacao.veiculoId
         );
 
-        const categoria = buscarCategoria(veiculo, dadosAtuais);
+        const categoria = buscarCategoria(
+            veiculo,
+            dadosAtuais
+        );
 
         if (!cliente) {
             novosErros.clienteId = "Selecione um cliente válido.";
@@ -191,17 +238,24 @@ export function LocacaoForm() {
                 "A CNH estará vencida na data da retirada.";
         }
 
-        const possuiLocacaoAberta = dadosAtuais.locacoes.some(
-            item =>
-                item.veiculoId === locacao.veiculoId &&
-                item.status === "ABERTA"
-        );
-
         if (!veiculo) {
             novosErros.veiculoId = "Selecione um veículo válido.";
-        } else if (possuiLocacaoAberta) {
+        } else if (
+            veiculoLocado(
+                locacao.veiculoId,
+                dadosAtuais.locacoes
+            )
+        ) {
             novosErros.veiculoId =
                 "O veículo já possui uma locação aberta.";
+        } else if (
+            veiculoEmManutencao(
+                locacao.veiculoId,
+                dadosAtuais.manutencoes
+            )
+        ) {
+            novosErros.veiculoId =
+                "O veículo está em manutenção e não pode ser locado.";
         } else if (
             !categoria ||
             !Number.isFinite(categoria.valorLocacao) ||
@@ -266,7 +320,6 @@ export function LocacaoForm() {
         }
 
         let locacaoCriadaId: string | undefined;
-        let contratoCriadoId: string | undefined;
 
         try {
             setSalvando(true);
@@ -339,9 +392,7 @@ export function LocacaoForm() {
             const contratoCriado =
                 await contratoService.criar(contrato);
 
-            contratoCriadoId = contratoCriado.id;
-
-            if (!contratoCriadoId) {
+            if (!contratoCriado.id) {
                 throw new Error("Contrato criado sem ID.");
             }
 
@@ -432,163 +483,178 @@ export function LocacaoForm() {
                 <form
                     onSubmit={salvar}
                     onChange={() => setErros({})}
+                    noValidate
                 >
-                    <Card title="Dados da locação">
-                        <Select
-                            label="Cliente"
-                            name="clienteId"
-                            value={locacao.clienteId}
-                            options={dados.clientes.map(cliente => ({
-                                value: cliente.id!,
-                                label: cliente.nome
-                            }))}
-                            onChange={event => setLocacao({
-                                ...locacao,
-                                clienteId: event.target.value
-                            })}
-                            error={erros.clienteId}
-                        />
-
-                        <Select
-                            label="Veículo"
-                            name="veiculoId"
-                            value={locacao.veiculoId}
-                            options={veiculosDisponiveis.map(veiculo => ({
-                                value: veiculo.id!,
-                                label: buscarNomeVeiculo(veiculo)
-                            }))}
-                            onChange={event =>
-                                selecionarVeiculo(event.target.value)
-                            }
-                            error={erros.veiculoId}
-                        />
-
-                        {veiculosDisponiveis.length === 0 && (
-                            <Alert
-                                type="warning"
-                                message="Nenhum veículo disponível para locação."
+                    <fieldset disabled={salvando || falhaCritica}>
+                        <Card title="Dados da locação">
+                            <Select
+                                label="Cliente"
+                                name="clienteId"
+                                value={locacao.clienteId}
+                                options={dados.clientes.map(cliente => ({
+                                    value: cliente.id!,
+                                    label: cliente.nome
+                                }))}
+                                onChange={event => setLocacao({
+                                    ...locacao,
+                                    clienteId: event.target.value
+                                })}
+                                error={erros.clienteId}
                             />
-                        )}
 
-                        <div className="row">
-                            <div className="col-md-6">
-                                <Input
-                                    label="Data de retirada"
-                                    name="dataRetirada"
-                                    type="date"
-                                    value={locacao.dataRetirada}
-                                    onChange={event => setLocacao({
-                                        ...locacao,
-                                        dataRetirada: event.target.value
-                                    })}
-                                    error={erros.dataRetirada}
+                            <Select
+                                label="Veículo"
+                                name="veiculoId"
+                                value={locacao.veiculoId}
+                                options={veiculosDisponiveis.map(veiculo => ({
+                                    value: veiculo.id!,
+                                    label: buscarNomeVeiculo(veiculo)
+                                }))}
+                                onChange={event =>
+                                    selecionarVeiculo(event.target.value)
+                                }
+                                error={erros.veiculoId}
+                            />
+
+                            {veiculosDisponiveis.length === 0 && (
+                                <Alert
+                                    type="warning"
+                                    message="Nenhum veículo disponível para locação."
                                 />
-                            </div>
+                            )}
 
-                            <div className="col-md-6">
-                                <Input
-                                    label="Data de devolução prevista"
-                                    name="dataDevolucaoPrevista"
-                                    type="date"
-                                    value={locacao.dataDevolucaoPrevista}
-                                    onChange={event => setLocacao({
-                                        ...locacao,
-                                        dataDevolucaoPrevista:
-                                            event.target.value
-                                    })}
-                                    error={erros.dataDevolucaoPrevista}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="border rounded bg-light p-3">
-                            <h5 className="mb-3">Resumo da locação</h5>
-
-                            <div className="row">
-                                <div className="col-md-3">
-                                    <p className="mb-1">Categoria</p>
-                                    <strong>
-                                        {categoriaSelecionada?.nome ?? "-"}
-                                    </strong>
-                                </div>
-
-                                <div className="col-md-3">
-                                    <p className="mb-1">Valor da diária</p>
-                                    <strong>
-                                        {valorDiaria.toLocaleString("pt-BR", {
-                                            style: "currency",
-                                            currency: "BRL"
-                                        })}
-                                    </strong>
-                                </div>
-
-                                <div className="col-md-3">
-                                    <p className="mb-1">Quantidade de diárias</p>
-                                    <strong>{quantidadeDiarias}</strong>
-                                </div>
-
-                                <div className="col-md-3">
-                                    <p className="mb-1">Valor total previsto</p>
-                                    <strong className="text-success fs-5">
-                                        {valorTotal.toLocaleString("pt-BR", {
-                                            style: "currency",
-                                            currency: "BRL"
-                                        })}
-                                    </strong>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-
-                    <div className="mt-3">
-                        <Card title="Vistoria de retirada">
                             <div className="row">
                                 <div className="col-md-6">
                                     <Input
-                                        label="Quilometragem de retirada (km)"
-                                        name="kmRetirada"
-                                        value={kmRetirada}
-                                        onChange={event =>
-                                            setKmRetirada(event.target.value)
-                                        }
-                                        error={erros.kmRetirada}
+                                        label="Data de retirada"
+                                        name="dataRetirada"
+                                        type="date"
+                                        value={locacao.dataRetirada}
+                                        onChange={event => setLocacao({
+                                            ...locacao,
+                                            dataRetirada: event.target.value
+                                        })}
+                                        error={erros.dataRetirada}
                                     />
                                 </div>
 
                                 <div className="col-md-6">
-                                    <Select
-                                        label="Nível de combustível"
-                                        name="nivelCombustivel"
-                                        value={nivelCombustivel}
-                                        options={[
-                                            { value: "Vazio", label: "Vazio" },
-                                            { value: "1/4", label: "1/4" },
-                                            { value: "1/2", label: "1/2" },
-                                            { value: "3/4", label: "3/4" },
-                                            { value: "Cheio", label: "Cheio" }
-                                        ]}
-                                        onChange={event =>
-                                            setNivelCombustivel(
+                                    <Input
+                                        label="Data de devolução prevista"
+                                        name="dataDevolucaoPrevista"
+                                        type="date"
+                                        value={locacao.dataDevolucaoPrevista}
+                                        onChange={event => setLocacao({
+                                            ...locacao,
+                                            dataDevolucaoPrevista:
                                                 event.target.value
-                                            )
-                                        }
-                                        error={erros.nivelCombustivel}
+                                        })}
+                                        error={erros.dataDevolucaoPrevista}
                                     />
                                 </div>
                             </div>
 
-                            <TextArea
-                                label="Observações"
-                                name="observacoes"
-                                value={observacoes}
-                                onChange={event =>
-                                    setObservacoes(event.target.value)
-                                }
-                                placeholder="Informe as condições do veículo na retirada"
-                                rows={4}
-                            />
+                            <div className="border rounded bg-light p-3">
+                                <h5 className="mb-3">
+                                    Resumo da locação
+                                </h5>
+
+                                <div className="row">
+                                    <div className="col-md-3">
+                                        <p className="mb-1">
+                                            Categoria
+                                        </p>
+                                        <strong>
+                                            {categoriaSelecionada?.nome ?? "-"}
+                                        </strong>
+                                    </div>
+
+                                    <div className="col-md-3">
+                                        <p className="mb-1">
+                                            Valor da diária
+                                        </p>
+                                        <strong>
+                                            {valorDiaria.toLocaleString("pt-BR", {
+                                                style: "currency",
+                                                currency: "BRL"
+                                            })}
+                                        </strong>
+                                    </div>
+
+                                    <div className="col-md-3">
+                                        <p className="mb-1">
+                                            Quantidade de diárias
+                                        </p>
+                                        <strong>
+                                            {quantidadeDiarias}
+                                        </strong>
+                                    </div>
+
+                                    <div className="col-md-3">
+                                        <p className="mb-1">
+                                            Valor total previsto
+                                        </p>
+                                        <strong className="text-success fs-5">
+                                            {valorTotal.toLocaleString("pt-BR", {
+                                                style: "currency",
+                                                currency: "BRL"
+                                            })}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
                         </Card>
-                    </div>
+
+                        <div className="mt-3">
+                            <Card title="Vistoria de retirada">
+                                <div className="row">
+                                    <div className="col-md-6">
+                                        <Input
+                                            label="Quilometragem de retirada (km)"
+                                            name="kmRetirada"
+                                            value={kmRetirada}
+                                            onChange={event =>
+                                                setKmRetirada(event.target.value)
+                                            }
+                                            error={erros.kmRetirada}
+                                        />
+                                    </div>
+
+                                    <div className="col-md-6">
+                                        <Select
+                                            label="Nível de combustível"
+                                            name="nivelCombustivel"
+                                            value={nivelCombustivel}
+                                            options={[
+                                                { value: "Vazio", label: "Vazio" },
+                                                { value: "1/4", label: "1/4" },
+                                                { value: "1/2", label: "1/2" },
+                                                { value: "3/4", label: "3/4" },
+                                                { value: "Cheio", label: "Cheio" }
+                                            ]}
+                                            onChange={event =>
+                                                setNivelCombustivel(
+                                                    event.target.value
+                                                )
+                                            }
+                                            error={erros.nivelCombustivel}
+                                        />
+                                    </div>
+                                </div>
+
+                                <TextArea
+                                    label="Observações"
+                                    name="observacoes"
+                                    value={observacoes}
+                                    onChange={event =>
+                                        setObservacoes(event.target.value)
+                                    }
+                                    placeholder="Informe as condições do veículo na retirada"
+                                    rows={4}
+                                />
+                            </Card>
+                        </div>
+                    </fieldset>
 
                     <div className="mt-3">
                         <Alert

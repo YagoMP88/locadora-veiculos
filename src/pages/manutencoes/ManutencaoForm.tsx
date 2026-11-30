@@ -8,16 +8,31 @@ import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Alert } from "../../components/Alert";
 import { manutencaoInicial } from "../../models/Manutencao";
-import type { Manutencao } from "../../models/Manutencao";
+import type {
+    Manutencao,
+    StatusManutencao
+} from "../../models/Manutencao";
 import type { Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
+import type { Locacao } from "../../models/Locacao";
 import { manutencaoService } from "../../service/manutencaoService";
 import { veiculoService } from "../../service/veiculoService";
 import { modeloService } from "../../service/modeloService";
+import { locacaoService } from "../../service/locacaoService";
 
 type ManutencaoFormulario = Omit<Manutencao, "valor"> & {
     valor: string;
 };
+
+type ErrosManutencao = Partial<Record<
+    "veiculoId" |
+    "data" |
+    "dataConclusao" |
+    "descricao" |
+    "valor" |
+    "status",
+    string
+>>;
 
 export function ManutencaoForm() {
     const navigate = useNavigate();
@@ -31,26 +46,36 @@ export function ManutencaoForm() {
 
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
     const [modelos, setModelos] = useState<Modelo[]>([]);
+    const [locacoes, setLocacoes] = useState<Locacao[]>([]);
 
-    const [erroVeiculo, setErroVeiculo] = useState<string>("");
-    const [erroData, setErroData] = useState<string>("");
-    const [erroDescricao, setErroDescricao] = useState<string>("");
-    const [erroValor, setErroValor] = useState<string>("");
+    const [erros, setErros] =
+        useState<ErrosManutencao>({});
 
     const [erro, setErro] = useState<string>("");
     const [salvando, setSalvando] = useState<boolean>(false);
     const [carregando, setCarregando] = useState<boolean>(true);
-    const [erroCarregamento, setErroCarregamento] = useState<string>("");
+    const [erroCarregamento, setErroCarregamento] =
+        useState<string>("");
 
     useEffect(() => {
+        let ativo = true;
+
         Promise.all([
             veiculoService.listar(),
             modeloService.listar(),
-            id ? manutencaoService.buscarPorId(id) : Promise.resolve(null)
+            locacaoService.listar(),
+            id
+                ? manutencaoService.buscarPorId(id)
+                : Promise.resolve(null)
         ])
-            .then(([veiculos, modelos, dados]) => {
+            .then(([veiculos, modelos, locacoes, dados]) => {
+                if (!ativo) {
+                    return;
+                }
+
                 setVeiculos(veiculos);
                 setModelos(modelos);
+                setLocacoes(locacoes);
 
                 if (dados) {
                     setManutencao({
@@ -62,43 +87,113 @@ export function ManutencaoForm() {
                 }
             })
             .catch(() => {
-                setErroCarregamento(
-                    "Não foi possível carregar os dados do formulário."
-                );
+                if (ativo) {
+                    setErroCarregamento(
+                        "Não foi possível carregar os dados do formulário."
+                    );
+                }
             })
-            .finally(() => setCarregando(false));
+            .finally(() => {
+                if (ativo) {
+                    setCarregando(false);
+                }
+            });
+
+        return () => {
+            ativo = false;
+        };
     }, [id]);
 
-    async function salvar(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
+    function veiculoLocado(
+        veiculoId: string,
+        locacoesAtuais: Locacao[]
+    ): boolean {
+        return locacoesAtuais.some(
+            locacao =>
+                locacao.veiculoId === veiculoId &&
+                locacao.status === "ABERTA"
+        );
+    }
 
-        if (salvando) {
-            return;
-        }
+    function buscarNomeVeiculo(veiculo: Veiculo): string {
+        const modelo = modelos.find(
+            item => item.id === veiculo.modeloId
+        );
 
-        setErroVeiculo("");
-        setErroData("");
-        setErroDescricao("");
-        setErroValor("");
-        setErro("");
+        const locado = veiculoLocado(
+            veiculo.id ?? "",
+            locacoes
+        );
 
-        let valido = true;
+        return `${veiculo.placa} - ${
+            modelo?.nome ?? "Modelo desconhecido"
+        }${locado ? " (Locado)" : ""}`;
+    }
 
-        if (!manutencao.veiculoId || !veiculos.some(
+    function alterarStatus(status: StatusManutencao) {
+        setManutencao(anterior => ({
+            ...anterior,
+            status,
+            dataConclusao:
+                status === "EM_ANDAMENTO"
+                    ? undefined
+                    : anterior.dataConclusao
+        }));
+    }
+
+    function validarManutencao(
+        veiculosAtuais: Veiculo[],
+        locacoesAtuais: Locacao[]
+    ): boolean {
+        const novosErros: ErrosManutencao = {};
+
+        const veiculoExiste = veiculosAtuais.some(
             veiculo => veiculo.id === manutencao.veiculoId
-        )) {
-            setErroVeiculo("Selecione um veículo válido.");
-            valido = false;
+        );
+
+        if (!manutencao.veiculoId || !veiculoExiste) {
+            novosErros.veiculoId =
+                "Selecione um veículo válido.";
+        } else if (
+            manutencao.status === "EM_ANDAMENTO" &&
+            veiculoLocado(
+                manutencao.veiculoId,
+                locacoesAtuais
+            )
+        ) {
+            novosErros.veiculoId =
+                "Um veículo locado não pode entrar em manutenção.";
         }
 
         if (!manutencao.data) {
-            setErroData("Informe a data da manutenção.");
-            valido = false;
+            novosErros.data =
+                "Informe a data de início da manutenção.";
+        }
+
+        if (
+            manutencao.status !== "EM_ANDAMENTO" &&
+            manutencao.status !== "CONCLUIDA"
+        ) {
+            novosErros.status =
+                "Selecione um status válido.";
+        }
+
+        if (manutencao.status === "CONCLUIDA") {
+            if (!manutencao.dataConclusao) {
+                novosErros.dataConclusao =
+                    "Informe a data de conclusão.";
+            } else if (
+                manutencao.data &&
+                manutencao.dataConclusao < manutencao.data
+            ) {
+                novosErros.dataConclusao =
+                    "A conclusão não pode ser anterior ao início.";
+            }
         }
 
         if (!manutencao.descricao.trim()) {
-            setErroDescricao("Informe a descrição da manutenção.");
-            valido = false;
+            novosErros.descricao =
+                "Informe a descrição da manutenção.";
         }
 
         const valorTexto = manutencao.valor.trim();
@@ -109,21 +204,62 @@ export function ManutencaoForm() {
             !Number.isFinite(valor) ||
             valor < 0
         ) {
-            setErroValor("Informe um valor válido e não negativo.");
-            valido = false;
+            novosErros.valor =
+                "Informe um valor válido e não negativo.";
         }
 
-        if (!valido) {
+        setErros(novosErros);
+
+        return Object.keys(novosErros).length === 0;
+    }
+
+    async function salvar(
+        event: SubmitEvent<HTMLFormElement>
+    ) {
+        event.preventDefault();
+
+        if (salvando) {
+            return;
+        }
+
+        setErro("");
+        setErros({});
+
+        if (!validarManutencao(veiculos, locacoes)) {
             return;
         }
 
         try {
             setSalvando(true);
 
+            const [veiculosAtuais, locacoesAtuais] =
+                await Promise.all([
+                    veiculoService.listar(),
+                    locacaoService.listar()
+                ]);
+
+            setVeiculos(veiculosAtuais);
+            setLocacoes(locacoesAtuais);
+
+            if (
+                !validarManutencao(
+                    veiculosAtuais,
+                    locacoesAtuais
+                )
+            ) {
+                return;
+            }
+
             const dados: Manutencao = {
                 ...manutencao,
                 descricao: manutencao.descricao.trim(),
-                valor: valor
+                valor: Number(
+                    manutencao.valor.trim().replace(",", ".")
+                ),
+                dataConclusao:
+                    manutencao.status === "CONCLUIDA"
+                        ? manutencao.dataConclusao
+                        : undefined
             };
 
             if (id) {
@@ -133,6 +269,7 @@ export function ManutencaoForm() {
             }
 
             navigate("/manutencoes");
+
         } catch {
             setErro("Não foi possível salvar a manutenção.");
         } finally {
@@ -141,7 +278,7 @@ export function ManutencaoForm() {
     }
 
     return (
-        <div>
+        <div className="mb-4">
             <h1 className="mb-4">
                 {id ? "Editar manutenção" : "Nova manutenção"}
             </h1>
@@ -154,7 +291,10 @@ export function ManutencaoForm() {
                 <p>Carregando dados do formulário...</p>
             ) : erroCarregamento ? (
                 <>
-                    <Alert type="danger" message={erroCarregamento} />
+                    <Alert
+                        type="danger"
+                        message={erroCarregamento}
+                    />
 
                     <Button
                         label="Voltar"
@@ -164,66 +304,124 @@ export function ManutencaoForm() {
                 </>
             ) : (
                 <Card title="Dados da manutenção">
-                    <form onSubmit={salvar}>
-                        <Select
-                            label="Veículo"
-                            name="veiculoId"
-                            value={manutencao.veiculoId}
-                            options={veiculos.map(veiculo => ({
-                                value: veiculo.id!,
-                                label: `${veiculo.placa} - ${
-                                    modelos.find(
-                                        modelo => modelo.id === veiculo.modeloId
-                                    )?.nome ?? "Modelo desconhecido"
-                                }`
-                            }))}
-                            onChange={event => setManutencao({
-                                ...manutencao,
-                                veiculoId: event.target.value
-                            })}
-                            error={erroVeiculo}
-                        />
+                    <form
+                        onSubmit={salvar}
+                        onChange={() => setErros({})}
+                        noValidate
+                    >
+                        <fieldset disabled={salvando}>
+                            <Select
+                                label="Veículo"
+                                name="veiculoId"
+                                value={manutencao.veiculoId}
+                                options={veiculos.map(veiculo => ({
+                                    value: veiculo.id!,
+                                    label: buscarNomeVeiculo(veiculo)
+                                }))}
+                                onChange={event => setManutencao({
+                                    ...manutencao,
+                                    veiculoId: event.target.value
+                                })}
+                                error={erros.veiculoId}
+                            />
 
-                        <Input
-                            label="Data"
-                            name="data"
-                            type="date"
-                            value={manutencao.data}
-                            onChange={event => setManutencao({
-                                ...manutencao,
-                                data: event.target.value
-                            })}
-                            error={erroData}
-                        />
+                            <Select
+                                label="Status"
+                                name="status"
+                                value={manutencao.status}
+                                options={[
+                                    {
+                                        value: "EM_ANDAMENTO",
+                                        label: "Em andamento"
+                                    },
+                                    {
+                                        value: "CONCLUIDA",
+                                        label: "Concluída"
+                                    }
+                                ]}
+                                onChange={event =>
+                                    alterarStatus(
+                                        event.target.value as StatusManutencao
+                                    )
+                                }
+                                error={erros.status}
+                            />
 
-                        <TextArea
-                            label="Descrição"
-                            name="descricao"
-                            value={manutencao.descricao}
-                            onChange={event => setManutencao({
-                                ...manutencao,
-                                descricao: event.target.value
-                            })}
-                            placeholder="Descreva a manutenção"
-                            rows={4}
-                            error={erroDescricao}
-                        />
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <Input
+                                        label="Data de início"
+                                        name="data"
+                                        type="date"
+                                        value={manutencao.data}
+                                        onChange={event => setManutencao({
+                                            ...manutencao,
+                                            data: event.target.value
+                                        })}
+                                        error={erros.data}
+                                    />
+                                </div>
 
-                        <Input
-                            label="Valor da manutenção (R$)"
-                            name="valor"
-                            value={manutencao.valor}
-                            onChange={event => setManutencao({
-                                ...manutencao,
-                                valor: event.target.value
-                            })}
-                            placeholder="0,00"
-                            error={erroValor}
-                        />
+                                {manutencao.status === "CONCLUIDA" && (
+                                    <div className="col-md-6">
+                                        <Input
+                                            label="Data de conclusão"
+                                            name="dataConclusao"
+                                            type="date"
+                                            value={
+                                                manutencao.dataConclusao ?? ""
+                                            }
+                                            onChange={event =>
+                                                setManutencao({
+                                                    ...manutencao,
+                                                    dataConclusao:
+                                                        event.target.value
+                                                })
+                                            }
+                                            error={erros.dataConclusao}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
+                            <TextArea
+                                label="Descrição"
+                                name="descricao"
+                                value={manutencao.descricao}
+                                onChange={event => setManutencao({
+                                    ...manutencao,
+                                    descricao: event.target.value
+                                })}
+                                placeholder="Descreva a manutenção"
+                                rows={4}
+                                error={erros.descricao}
+                            />
+
+                            <Input
+                                label="Valor da manutenção (R$)"
+                                name="valor"
+                                value={manutencao.valor}
+                                onChange={event => setManutencao({
+                                    ...manutencao,
+                                    valor: event.target.value
+                                })}
+                                placeholder="0,00"
+                                error={erros.valor}
+                            />
+                        </fieldset>
+
+                        {manutencao.status === "EM_ANDAMENTO" && (
+                            <Alert
+                                type="warning"
+                                message="O veículo ficará indisponível para locações enquanto a manutenção estiver em andamento."
+                            />
+                        )}
 
                         <div className="d-flex gap-2">
                             <Button
-                                label={salvando ? "Salvando..." : "Salvar"}
+                                label={
+                                    salvando ? "Salvando..." : "Salvar"
+                                }
                                 variant="success"
                                 type="submit"
                                 disabled={salvando}
